@@ -1,8 +1,8 @@
 """按当前机位测量用三分位分段线性插值，信号修订后返回未校准。"""
 import json
-import math
+from domain.calibration import calibrate
 from runtime.errors import BusinessError
-from runtime.records import active, expect, pick, read, require, rows, terms
+from runtime.records import expect, pick, read, require, rows
 
 
 FIELDS = ('take', 'sensor', 'lower', 'median', 'upper', 'take_seen', 'witness')
@@ -123,8 +123,12 @@ def evaluate(conn, body, role):
     luma = read(body, 'luma', 'real:0:1')
     if take['revision'] != card['take_seen'] or take['camera'] != card['sensor']:
         return {'status':'uncalibrated','corrected':None}
-    if luma <= card['median']:
-        key = max(0.0, (luma-card['lower']) / (card['median']-card['lower'])) * 0.5
-    else:
-        key = 0.5 + min(1.0, (luma-card['median']) / (card['upper']-card['median'])) * 0.5
-    return {'status':'calibrated', 'corrected':round(key,6), 'card_revision':card['revision']}
+    signal = calibrate(card, luma)
+    return {
+        'status': 'calibrated',
+        'corrected': float(signal['corrected_output']),
+        'corrected_text': signal['corrected_text'],
+        'black': signal['is_black'],
+        'clamped': signal['clamped'],
+        'card_revision': card['revision'],
+    }

@@ -1,5 +1,5 @@
 """Operating permissions and route names for the service."""
-from domain import takes, exposures, white_cards, ranking_curves, edit_bundles
+from domain import takes, exposures, white_cards, ranking_curves, edit_bundles, roll_inspections
 
 ALL = ('admin', 'operator', 'viewer')
 TEAM = ('admin', 'operator')
@@ -27,6 +27,26 @@ OPERATIONS = {
     'revisions-white-card': (white_cards.revisions, TEAM),
     'get-white-card': (white_cards.current, ALL),
     'correct-luma': (white_cards.evaluate, ALL),
+    'open-roll-inspection': (roll_inspections.open_order, TEAM),
+    'register-roll-inspection': (roll_inspections.open_order, TEAM),
+    'register-roll-ticket': (roll_inspections.open_order, TEAM),
+    'create-roll-inspection': (roll_inspections.inspect_order, TEAM),
+    'create-inspection-order': (roll_inspections.inspect_order, TEAM),
+    'inspect-roll': (roll_inspections.inspect_order, TEAM),
+    'inspect-film-roll': (roll_inspections.inspect_order, TEAM),
+    'inspect-roll-ticket': (roll_inspections.inspect_order, TEAM),
+    'issue-roll-inspection': (roll_inspections.issue_command, TEAM),
+    'issue-inspection-ticket': (roll_inspections.issue_command, TEAM),
+    'issue-roll-ticket': (roll_inspections.inspect_order, TEAM),
+    'recover-roll-inspection': (roll_inspections.recover_order, TEAM),
+    'recover-inspection-order': (roll_inspections.recover_order, TEAM),
+    'get-roll-inspection': (roll_inspections.get_order, ALL),
+    'get-inspection-order': (roll_inspections.get_order, ALL),
+    'get-inspection-ticket': (roll_inspections.get_order, ALL),
+    'get-roll-ticket': (roll_inspections.get_order, ALL),
+    'browse-roll-inspection': (roll_inspections.browse_orders, ALL),
+    'browse-inspection-orders': (roll_inspections.browse_orders, ALL),
+    'browse-roll-tickets': (roll_inspections.browse_orders, ALL),
     'register-ranking-curve': (ranking_curves.register, TEAM),
     'revise-ranking-curve': (ranking_curves.revise, TEAM),
     'withdraw-ranking-curve': (ranking_curves.withdraw, ADMIN),

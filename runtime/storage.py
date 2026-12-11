@@ -32,10 +32,14 @@ def initialize(conn):
     known = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='service_metadata'"
     ).fetchone()
-    if known and not migrations and conn.execute(
-        "SELECT 1 FROM service_metadata WHERE name='schema:domain'"
-    ).fetchone():
-        return
+    if known:
+        applied = {
+            row[0]
+            for row in conn.execute("SELECT name FROM service_metadata WHERE name LIKE 'schema:%'")
+        }
+        expected = {"schema:domain", *(f"schema:{path.name}" for path in migrations)}
+        if expected.issubset(applied):
+            return
     conn.execute("BEGIN IMMEDIATE")
     try:
         for sql in statements(BASE / "runtime" / "schema.sql"):
